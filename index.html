@@ -155,13 +155,13 @@ button,input,textarea{font:inherit}
 <script type="module">
 import {firebaseConfig} from "./js/firebase-config.js";
 {
-const P=[["Pilar","pilar"],["Marypaz","marypaz"],["Sebastián","sebastian"],["Margarita","margarita"],["Andretty","andretty"],["Andrés","andres"],["Juliana","juliana"],["Don Juan","don-juan"],["Alexandra","alexandra"],["Nicolás","nicolas"],["Milady","milady"]];
-const FOTOS={margarita:1,pilar:1,marypaz:1,sebastian:1,nicolas:1,alexandra:1,juliana:1,andres:1,andretty:1,"don-juan":1,milady:1};
-const K=[2,3,9,3,0,5,0,7,0,0,4];
+const P=[["Pilar","pilar"],["Marypaz","marypaz"],["Sebastián","sebastian"],["Margarita","margarita"],["Andretty","andretty"],["Don Juan","don-juan"],["Alexandra","alexandra"],["Nicolás","nicolas"],["Milady","milady"]];
+const FOTOS={margarita:1,pilar:1,marypaz:1,sebastian:1,nicolas:1,alexandra:1,andretty:1,"don-juan":1,milady:1};
+const K=[4,0,2,3,4,4,8,5,6];
 const COL=["#b3141c","#0f5a3a","#d99a14","#8e0f16","#1f7a50","#c2410c","#0b4a2f","#a16207","#be123c","#166534","#b45309"];
 const L=["Regalo","Camisa","Pantalón","Zapatos","Colores","No le gusta"];
 const N=P.length,$=id=>document.getElementById(id);
-const amigo=i=>(((K[i]-3*i-5)*8)%N+N*N)%N;
+const amigo=i=>(((K[i]-3*i-5)*4)%N+N*N)%N;
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
 // ---- Datos: Firebase o modo demostración ----
@@ -211,7 +211,7 @@ $("pin").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/
 $("pin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("pinGo").disabled)$("pinGo").click()});
 $("pinGo").onclick=async()=>{const id=P[me][1],h=await hash(id,$("pin").value);
   if(modo==="entrar"){if(data[id].clave!==h){$("pinErr").classList.remove("hide");$("pin").select();return}
-    miHash=h;ls.set("amigo-sesion",{id,h});data[id].giro?resultado(true):data[id].deseo?ruleta():deseo()}
+    miHash=h;ls.set("amigo-sesion",{id,h});data[id].giro2?resultado(true):data[id].deseo?ruleta():deseo()}
   else{miHash=h;deseo()}};
 
 function deseo(){av($("dAv"),me);const d=data[P[me][1]]?.deseo||[];for(let k=0;k<6;k++)$("w"+k).value=d[k]||"";
@@ -219,8 +219,8 @@ function deseo(){av($("dAv"),me);const d=data[P[me][1]]?.deseo||[];for(let k=0;k
 $("wish").addEventListener("submit",async e=>{e.preventDefault();const id=P[me][1];
   const d=[0,1,2,3,4,5].map(k=>$("w"+k).value.trim().slice(0,300));if(!d[0])return;
   $("wSave").disabled=true;
-  try{if(data[id])await api.actualizar(id,{deseo:d,clave:data[id].clave});else await api.crear(id,{clave:miHash,deseo:d,giro:false});
-    ls.set("amigo-sesion",{id,h:miHash});(data[id]&&data[id].giro)?resultado(true):ruleta()}
+  try{if(data[id])await api.actualizar(id,{deseo:d,clave:data[id].clave});else await api.crear(id,{clave:miHash,deseo:d,giro2:false});
+    ls.set("amigo-sesion",{id,h:miHash});(data[id]&&data[id].giro2)?resultado(true):ruleta()}
   catch(err){$("wErr").textContent=String(err.message||"").includes("existe")||err.code==="permission-denied"?"Este nombre ya tiene clave. Vuelve y entra con tu clave.":"No se pudo guardar. Revisa tu internet.";$("wErr").classList.remove("hide")}
   $("wSave").disabled=false});
 
@@ -236,7 +236,7 @@ function ruleta(){otros=P.map((_,i)=>i).filter(i=>i!==me);const m=otros.length,s
 $("spin").onclick=()=>{$("spin").disabled=true;$("spin").textContent="Girando…";
   const s=360/otros.length,k=otros.indexOf(amigo(me)),j=(Math.random()-.5)*s*.5;
   $("wheel").style.transition="";requestAnimationFrame(()=>$("wheel").style.transform="rotate("+(360*7-(k+.5)*s+j)+"deg)");
-  setTimeout(async()=>{const id=P[me][1];try{await api.actualizar(id,{giro:true,clave:data[id].clave})}catch(e){}resultado(true)},
+  setTimeout(async()=>{const id=P[me][1];try{await api.actualizar(id,{giro2:true,clave:data[id].clave})}catch(e){}resultado(true)},
     matchMedia("(prefers-reduced-motion:reduce)").matches?100:6300)};
 
 // ---- Resultado (se actualiza solo cuando la persona escribe su deseo) ----
@@ -252,7 +252,7 @@ $("out").onclick=()=>{ls.del("amigo-sesion");me=-1;miHash="";ver("vNombres")};
 // ---- Inicio ----
 conectar().then(()=>{const s=ls.get("amigo-sesion");if(!s)return;
   const tryIn=()=>{if(!listo)return setTimeout(tryIn,300);const i=P.findIndex(p=>p[1]===s.id);
-    if(i>=0&&data[s.id]&&data[s.id].clave===s.h){me=i;miHash=s.h;data[s.id].giro?resultado(true):ruleta()}};tryIn()})
+    if(i>=0&&data[s.id]&&data[s.id].clave===s.h){me=i;miHash=s.h;data[s.id].giro2?resultado(true):ruleta()}};tryIn()})
 .catch(()=>{$("status").textContent="No se pudo conectar. Revisa tu internet."});
 }
 </script>
